@@ -1,0 +1,1373 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پروپوزال خانه هوشمند | Rendy Smart Home</title>
+<meta name="description" content="پروپوزال رسمی سیستم خانه هوشمند Rendy — طراحی، اجرا و پشتیبانی مبتنی بر Zigbee 3.0 و Home Assistant">
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   RESET & BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Vazirmatn',system-ui,sans-serif;
+  background:#0B0B0B;
+  color:#FFFFFF;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+ul{list-style:none}
+
+*{scrollbar-width:thin;scrollbar-color:#3a3226 #0B0B0B}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0B0B0B}
+::-webkit-scrollbar-thumb{background:#3a3226;border-radius:4px}
+
+/* ==========================================================================
+   DESIGN TOKENS
+   ========================================================================== */
+:root{
+  --bg:#0B0B0B;
+  --bg-elevated:#111111;
+  --card:#171717;
+  --card-hover:#1c1c1c;
+  --gold:#C9A66B;
+  --gold-light:#E7C998;
+  --gold-dim:rgba(201,166,107,0.5);
+  --text:#FFFFFF;
+  --text-muted:rgba(255,255,255,0.7);
+  --text-faint:rgba(255,255,255,0.45);
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.14);
+  --border-gold:rgba(201,166,107,0.35);
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --container:1180px;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY SCALE
+   ========================================================================== */
+.eyebrow{
+  font-size:12px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--gold);
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+
+h1,h2,h3,h4{font-weight:800;letter-spacing:-0.01em;color:var(--text)}
+
+.hero-title{font-size:clamp(36px,6.5vw,72px);font-weight:900;line-height:1.12;letter-spacing:-0.02em}
+.section-title{font-size:clamp(26px,4vw,42px);font-weight:800;line-height:1.25}
+.card-title{font-size:clamp(18px,2.2vw,24px);font-weight:700}
+.body-text{font-size:16px;font-weight:400;color:var(--text-muted);line-height:1.85}
+.body-lg{font-size:clamp(16px,1.6vw,18px);font-weight:400;color:var(--text-muted);line-height:1.9}
+
+.gold-text{color:var(--gold)}
+.text-muted{color:var(--text-muted)}
+.text-faint{color:var(--text-faint)}
+
+/* ==========================================================================
+   LAYOUT
+   ========================================================================== */
+.container{max-width:var(--container);margin:0 auto;padding:0 24px}
+.section{padding:120px 0}
+.section-head{max-width:680px;margin-bottom:64px}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.section-head .eyebrow{margin-bottom:18px}
+.section-head.center .eyebrow{justify-content:center}
+.section-head.center .eyebrow::before{display:none}
+.section-head h2{margin-bottom:18px}
+.divider{height:1px;background:var(--border);width:100%}
+.divider-gold{height:1px;width:56px;background:var(--gold);margin-top:20px}
+.section-head.center .divider-gold{margin-left:auto;margin-right:auto}
+
+@media(max-width:900px){
+  .section{padding:80px 0}
+  .section-head{margin-bottom:44px}
+}
+
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:rgba(11,11,11,0.85);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:var(--container);margin:0 auto;padding:0 24px;
+  height:76px;display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:38px;height:38px;border-radius:8px;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  color:#0B0B0B;font-size:19px;
+}
+.brand-name{font-weight:700;font-size:17px;letter-spacing:0.02em;color:var(--text)}
+.nav-links{display:flex;align-items:center;gap:38px;font-size:14px;color:var(--text-muted)}
+.nav-links a{transition:color .25s ease;position:relative;padding:6px 0}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{
+  border:1px solid var(--border-gold);color:var(--gold);
+  padding:10px 22px;border-radius:999px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:8px;transition:background .25s ease,border-color .25s ease;
+  white-space:nowrap;
+}
+.nav-cta:hover{background:rgba(201,166,107,0.08);border-color:var(--gold)}
+.nav-mobile-toggle{display:none;color:var(--gold);font-size:24px}
+
+@media(max-width:900px){
+  .nav-links{display:none}
+  .nav-mobile-toggle{display:block}
+  .nav-cta{padding:9px 16px;font-size:12px}
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 34px;border-radius:999px;font-size:15px;font-weight:700;
+  transition:transform .25s ease,background .25s ease,border-color .25s ease,color .25s ease;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--gold);color:#0B0B0B}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px)}
+.btn-outline{border:1px solid var(--border-gold);color:var(--gold)}
+.btn-outline:hover{background:rgba(201,166,107,0.08);transform:translateY(-2px)}
+.btn-block{width:100%}
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;
+  padding-top:76px;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% 0%, rgba(201,166,107,0.07), transparent 70%),
+    var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.hero-inner{max-width:900px;margin:0 auto;padding:80px 24px;text-align:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--border-gold);border-radius:999px;
+  padding:9px 20px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--gold-light);margin-bottom:32px;
+}
+.hero-title{margin-bottom:24px}
+.hero-title .accent{color:var(--gold)}
+.hero-sub{max-width:620px;margin:0 auto 44px;color:var(--text-muted);font-size:clamp(16px,1.8vw,19px);line-height:1.9}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:72px}
+.hero-stats{
+  display:flex;justify-content:center;gap:0;
+  border-top:1px solid var(--border);padding-top:44px;
+  max-width:640px;margin:0 auto;
+}
+.hero-stat{flex:1;text-align:center;padding:0 20px;position:relative}
+.hero-stat+.hero-stat::before{content:'';position:absolute;right:100%;top:8px;bottom:8px;width:1px;background:var(--border)}
+.hero-stat-num{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.hero-stat-label{font-size:13px;color:var(--text-faint);margin-top:10px}
+
+@media(max-width:640px){
+  .hero-stats{flex-wrap:wrap;row-gap:28px}
+  .hero-stat{flex:1 1 33%;padding:0 8px}
+}
+
+/* ==========================================================================
+   CARDS (generic)
+   ========================================================================== */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:32px;
+  transition:border-color .3s ease,background .3s ease;
+}
+.card:hover{border-color:var(--border-strong)}
+
+.icon-tile{
+  width:52px;height:52px;border-radius:var(--radius-md);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(201,166,107,0.09);
+  border:1px solid rgba(201,166,107,0.2);
+  color:var(--gold);font-size:24px;
+  flex-shrink:0;
+}
+
+/* ==========================================================================
+   GRID UTILITIES
+   ========================================================================== */
+.grid{display:grid;gap:24px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:960px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   EXECUTIVE SUMMARY
+   ========================================================================== */
+.exec-wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.exec-list{display:flex;flex-direction:column;gap:22px;margin-top:8px}
+.exec-item{display:flex;gap:16px}
+.exec-item .icon-tile{width:40px;height:40px;font-size:19px}
+.exec-item-text h4{font-size:16px;font-weight:700;margin-bottom:6px}
+.exec-item-text p{font-size:14.5px;color:var(--text-muted);line-height:1.8}
+@media(max-width:900px){.exec-wrap{grid-template-columns:1fr;gap:40px}}
+
+/* ==========================================================================
+   FLOORPLAN
+   ========================================================================== */
+.plan-tabs{display:flex;gap:10px;margin-bottom:32px}
+.plan-tab{
+  padding:11px 26px;border-radius:999px;font-size:14px;font-weight:600;
+  border:1px solid var(--border-gold);color:var(--gold);transition:all .25s ease;
+}
+.plan-tab.active{background:var(--gold);color:#0B0B0B;border-color:var(--gold)}
+.plan-frame{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:28px;overflow-x:auto;
+}
+.room-rect{fill:rgba(201,166,107,0.04);stroke:rgba(201,166,107,0.55);stroke-width:1.25;transition:fill .25s ease,stroke-width .25s ease}
+.room-rect:hover{fill:rgba(201,166,107,0.12);stroke-width:2}
+.room-text{fill:var(--gold-light);font-family:'Vazirmatn',sans-serif;pointer-events:none}
+.room-dim{fill:rgba(201,166,107,0.4);font-family:'Vazirmatn',sans-serif;font-size:9px;pointer-events:none}
+
+/* ==========================================================================
+   ZONES
+   ========================================================================== */
+.zone-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:26px}
+.zone-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.zone-head .icon-tile{width:44px;height:44px;font-size:20px}
+.zone-head h3{font-size:16px;font-weight:700}
+.zone-tiers{display:flex;flex-direction:column;gap:10px}
+.zone-tier-row{display:flex;gap:10px;font-size:13px;align-items:flex-start}
+.zone-tier-row span.txt{color:var(--text-muted);line-height:1.7}
+
+/* ==========================================================================
+   TIER BADGES
+   ========================================================================== */
+.tier-badge{
+  font-size:10px;padding:3px 9px;border-radius:5px;font-weight:700;
+  letter-spacing:0.03em;flex-shrink:0;white-space:nowrap;
+  border:1px solid;
+}
+.tier-P{background:rgba(255,255,255,0.06);color:var(--text-muted);border-color:var(--border-strong)}
+.tier-L{background:rgba(201,166,107,0.12);color:var(--gold);border-color:var(--border-gold)}
+.tier-U{background:rgba(231,201,152,0.15);color:var(--gold-light);border-color:rgba(231,201,152,0.4)}
+
+/* ==========================================================================
+   PACKAGES
+   ========================================================================== */
+.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:stretch}
+.pkg-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:36px 32px;display:flex;flex-direction:column;position:relative;
+}
+.pkg-card.featured{border:1px solid var(--gold);background:var(--card-hover)}
+.pkg-ribbon{
+  position:absolute;top:-1px;right:32px;transform:translateY(-50%);
+  background:var(--gold);color:#0B0B0B;font-size:12px;font-weight:700;
+  padding:6px 18px;border-radius:999px;
+}
+.pkg-name-en{font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-faint);margin-bottom:8px}
+.pkg-name-fa{font-size:26px;font-weight:800;margin-bottom:14px}
+.pkg-desc{font-size:14px;color:var(--text-muted);line-height:1.8;margin-bottom:28px;min-height:66px}
+.pkg-price{font-size:clamp(24px,2.6vw,30px);font-weight:800;color:var(--gold);line-height:1.3}
+.pkg-price-unit{font-size:13px;color:var(--text-faint);margin-top:4px;margin-bottom:26px}
+.pkg-specs{display:flex;flex-direction:column;gap:12px;padding:24px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:24px}
+.pkg-spec-row{display:flex;justify-content:space-between;font-size:14px}
+.pkg-spec-row span:first-child{color:var(--text-muted)}
+.pkg-spec-row span:last-child{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.pkg-scope-label{font-size:12px;color:var(--text-faint);margin-bottom:14px;font-weight:600}
+.pkg-scope{display:flex;flex-direction:column;gap:11px;flex:1;margin-bottom:28px}
+.pkg-scope li{display:flex;gap:10px;font-size:13.5px;color:var(--text-muted);line-height:1.7}
+.pkg-scope li .chk{color:var(--gold);flex-shrink:0;margin-top:3px;font-size:15px}
+
+@media(max-width:960px){.pkg-grid{grid-template-columns:1fr}}
+
+/* Comparison table */
+.compare-wrap{margin-top:64px;overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;min-width:640px}
+.compare-table th,.compare-table td{padding:16px 18px;text-align:center;font-size:14px;border-bottom:1px solid var(--border)}
+.compare-table th{color:var(--text-faint);font-weight:600;font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
+.compare-table td:first-child,.compare-table th:first-child{text-align:right;color:var(--text-muted)}
+.compare-table tbody tr:hover{background:rgba(255,255,255,0.02)}
+.compare-table .col-highlight{background:rgba(201,166,107,0.05)}
+.compare-table th.col-highlight{color:var(--gold)}
+.compare-check{color:var(--gold);font-size:18px}
+.compare-dash{color:var(--text-faint)}
+
+/* ==========================================================================
+   SCENARIOS
+   ========================================================================== */
+.scenario-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:24px;cursor:pointer;transition:border-color .25s ease,background .25s ease;
+}
+.scenario-card:hover{border-color:var(--border-gold);background:var(--card-hover)}
+.scenario-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.scenario-top .icon-tile{width:46px;height:46px;font-size:21px}
+.scenario-tiers{display:flex;gap:6px}
+.scenario-fa{font-size:16px;font-weight:700;margin-bottom:4px}
+.scenario-en{font-size:11px;color:var(--text-faint);letter-spacing:0.05em;margin-bottom:16px}
+.scenario-foot{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.scenario-foot .count{color:var(--gold);font-weight:600}
+.scenario-foot .view{color:var(--text-faint);display:flex;align-items:center;gap:6px}
+
+/* ==========================================================================
+   MODAL
+   ========================================================================== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.75);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-content{
+  width:100%;max-width:720px;max-height:86vh;overflow-y:auto;
+  background:var(--bg-elevated);border:1px solid var(--border-gold);
+  border-radius:20px 20px 0 0;
+  transform:translateY(30px);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+}
+.modal-overlay.open .modal-content{transform:translateY(0);opacity:1}
+@media(min-width:768px){
+  .modal-overlay{align-items:center}
+  .modal-content{border-radius:20px;margin-bottom:0}
+}
+.modal-head{
+  position:sticky;top:0;background:var(--bg-elevated);
+  padding:28px 28px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+}
+.modal-head-main{display:flex;gap:16px;flex:1}
+.modal-head .icon-tile{width:50px;height:50px;font-size:22px;flex-shrink:0}
+.modal-title{font-size:19px;font-weight:800;margin-bottom:8px}
+.modal-tiers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.modal-desc{font-size:14px;color:var(--text-muted);line-height:1.8}
+.modal-close{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--gold);
+  flex-shrink:0;transition:background .2s ease;
+}
+.modal-close:hover{background:rgba(255,255,255,0.06)}
+.modal-body{padding:26px 28px 32px}
+.modal-body-label{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;font-weight:600}
+.modal-body-label .count{margin-right:auto;color:var(--text-faint);font-weight:400;font-size:13px}
+.product-list{display:flex;flex-direction:column;gap:10px}
+.product-item{
+  display:flex;align-items:flex-start;gap:14px;padding:14px;
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:var(--radius-md);
+}
+.product-item .icon-tile{width:38px;height:38px;font-size:16px;border-radius:8px}
+.product-item-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.product-item-cat{font-size:12px;color:var(--text-faint);margin-top:4px}
+
+/* ==========================================================================
+   ARCHITECTURE / INFRA
+   ========================================================================== */
+.infra-hub{
+  background:var(--card);border:1px solid var(--border-gold);border-radius:var(--radius-lg);
+  padding:36px;text-align:center;margin-bottom:40px;
+}
+.infra-hub .icon-tile{width:64px;height:64px;font-size:28px;margin:0 auto 18px}
+.infra-hub h3{font-size:20px;margin-bottom:8px}
+.infra-hub p{font-size:14px;color:var(--text-muted)}
+.infra-badge{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+  border:1px solid var(--border-gold);border-radius:999px;padding:7px 18px;
+  font-size:12px;color:var(--gold-light);font-weight:600;
+}
+
+/* ==========================================================================
+   TIMELINE (implementation)
+   ========================================================================== */
+.timeline{position:relative;padding-right:32px;border-right:1px solid var(--border)}
+.timeline-item{position:relative;padding-bottom:44px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{
+  content:'';position:absolute;right:-37px;top:2px;width:11px;height:11px;
+  border-radius:50%;background:var(--gold);border:3px solid var(--bg);
+}
+.timeline-step{font-size:12px;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;font-weight:700}
+.timeline-title{font-size:18px;font-weight:700;margin-bottom:8px}
+.timeline-desc{font-size:14px;color:var(--text-muted);line-height:1.8;max-width:560px}
+.timeline-dur{display:inline-block;margin-top:10px;font-size:12px;color:var(--text-faint);border:1px solid var(--border);padding:4px 12px;border-radius:999px}
+
+/* ==========================================================================
+   WARRANTY / SUPPORT
+   ========================================================================== */
+.support-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.support-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;text-align:center}
+.support-card .icon-tile{margin:0 auto 16px}
+.support-card h4{font-size:15px;font-weight:700;margin-bottom:8px}
+.support-card p{font-size:13px;color:var(--text-muted);line-height:1.7}
+@media(max-width:900px){.support-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.support-grid{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   ADVANTAGES
+   ========================================================================== */
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.adv-card{padding:30px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
+.adv-card .icon-tile{margin-bottom:20px}
+.adv-card h4{font-size:17px;margin-bottom:10px}
+.adv-card p{font-size:14px;color:var(--text-muted);line-height:1.8}
+@media(max-width:900px){.adv-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.adv-grid{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   CONTACT
+   ========================================================================== */
+.contact-card{
+  background:var(--card);border:1px solid var(--border-gold);border-radius:var(--radius-lg);
+  padding:56px 40px;text-align:center;max-width:560px;margin:0 auto;
+}
+.contact-icon{
+  width:76px;height:76px;border-radius:50%;background:var(--gold);
+  display:flex;align-items:center;justify-content:center;color:#0B0B0B;font-size:32px;
+  margin:0 auto 24px;
+}
+.contact-label{font-size:14px;color:var(--text-muted);margin-bottom:8px}
+.contact-number{font-size:clamp(26px,4vw,36px);font-weight:800;color:var(--gold);margin-bottom:14px;direction:ltr}
+.contact-hours{font-size:13px;color:var(--text-faint);display:flex;align-items:center;justify-content:center;gap:8px}
+.contact-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:640px;margin:44px auto 0}
+.contact-meta-item{border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;text-align:center}
+.contact-meta-item iconify-icon{font-size:22px;color:var(--gold);margin-bottom:8px;display:block}
+.contact-meta-item span{font-size:13px;color:var(--text-muted)}
+@media(max-width:640px){.contact-meta{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.footer{border-top:1px solid var(--border);padding:36px 0}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-brand{display:flex;align-items:center;gap:10px}
+.footer-brand .brand-mark{width:30px;height:30px;font-size:15px}
+.footer-brand span{font-size:14px;font-weight:700;color:var(--gold)}
+.footer-copy{font-size:12px;color:var(--text-faint)}
+
+/* ==========================================================================
+   REVEAL (subtle, single style)
+   ========================================================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.active{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+
+/* ==========================================================================
+   RESPONSIVE — general
+   ========================================================================== */
+@media(max-width:900px){
+  .exec-wrap,.grid-2{grid-template-columns:1fr}
+  .adv-grid,.pkg-grid{grid-template-columns:1fr}
+  .compare-wrap{margin-top:44px}
+}
+
+/* ==========================================================================
+   PRINT
+   ========================================================================== */
+@media print{
+  *{animation:none!important;transition:none!important}
+  body{background:#fff;color:#111}
+  .nav,.hero-actions,.plan-tabs,.modal-overlay,.nav-cta,.footer,.hero-badge,.btn{display:none!important}
+  .hero{min-height:auto;padding:20px 0;border:none}
+  .hero-stats{border-top:1px solid #ccc}
+  .hero-stat-num,.hero-stat-label{color:#111}
+  a{color:#111!important}
+  .section{padding:28px 0;page-break-inside:avoid}
+  .card,.pkg-card,.zone-card,.scenario-card,.adv-card,.support-card,.infra-hub,.contact-card{
+    background:#fff!important;border:1px solid #ccc!important;box-shadow:none!important;color:#111!important;
+    page-break-inside:avoid;
+  }
+  .gold-text,.pkg-price,.hero-stat-num,.tier-badge,.eyebrow{color:#8a6d34!important}
+  .pkg-card.featured{border:2px solid #8a6d34!important}
+  .reveal{opacity:1!important;transform:none!important}
+  .scenario-card{cursor:default}
+  h1,h2,h3,h4{color:#111!important}
+  .body-text,.body-lg,.text-muted,.pkg-desc,.card p,p{color:#333!important}
+  .container{max-width:100%;padding:0 12px}
+  .pkg-grid,.adv-grid,.grid-3,.grid-4{grid-template-columns:repeat(3,1fr)!important}
+  .zone-grid,.grid-4{grid-template-columns:repeat(2,1fr)!important}
+  .compare-table th,.compare-table td{color:#111!important;border-color:#ccc!important}
+  section{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark"><iconify-icon icon="mdi:home-automation"></iconify-icon></div>
+      <span class="brand-name">Rendy Smart Home</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">پروژه</a>
+      <a href="#floorplan">پلان</a>
+      <a href="#zones">زون‌بندی</a>
+      <a href="#packages">پکیج‌ها</a>
+      <a href="#scenarios">سناریوها</a>
+      <a href="#infra">زیرساخت</a>
+      <a href="#timeline">اجرا</a>
+    </div>
+    <a href="tel:+989386898704" class="nav-cta">
+      <iconify-icon icon="mdi:phone"></iconify-icon>
+      تماس با ما
+    </a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <iconify-icon icon="mdi:shield-check-outline"></iconify-icon>
+      پروپوزال رسمی خانه هوشمند
+    </div>
+    <h1 class="hero-title">
+      خانه هوشمند <span class="accent">لوکس</span><br>برای زندگی امروز شما
+    </h1>
+    <p class="hero-sub">مبتنی بر پروتکل Zigbee 3.0 با معماری کاملاً محلی، کنترل بدون وابستگی به اینترنت و تجربه کاربری هم‌سطح برندهای معتبر جهانی.</p>
+    <div class="hero-actions">
+      <a href="tel:+989386898704" class="btn btn-primary">
+        <iconify-icon icon="mdi:phone"></iconify-icon>
+        ۰۹۳۸-۶۸۹-۸۷۰۴
+      </a>
+      <a href="#packages" class="btn btn-outline">
+        مشاهده پکیج‌ها
+        <iconify-icon icon="mdi:arrow-down"></iconify-icon>
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num counter-num" data-target="3">۰</div>
+        <div class="hero-stat-label">پکیج اجرایی</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num counter-num" data-target="16">۰</div>
+        <div class="hero-stat-label">سناریوی هوشمند</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num counter-num" data-target="14">۰</div>
+        <div class="hero-stat-label">فضای طراحی‌شده</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Executive Summary -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Executive Summary</div>
+      <h2 class="section-title">خلاصه مدیریتی پروژه</h2>
+      <div class="divider-gold"></div>
+    </div>
+    <div class="exec-wrap">
+      <div class="reveal">
+        <p class="body-lg">این پروپوزال یک راهکار کامل خانه هوشمند برای یک واحد مسکونی لوکس ارائه می‌دهد؛ از طراحی معماری زون‌بندی‌شده تا اجرای فنی، برنامه‌نویسی سناریوها، تست و تحویل نهایی. تمرکز اصلی این طراحی بر روی سه اصل است: <strong style="color:#fff">استقلال از اینترنت</strong>، <strong style="color:#fff">پایداری بلندمدت تجهیزات</strong> و <strong style="color:#fff">تجربه کاربری ساده و لوکس</strong>.</p>
+        <p class="body-lg" style="margin-top:20px">تمام تجهیزات بر پایه استاندارد باز Zigbee 3.0 انتخاب شده‌اند تا از وابستگی به یک برند خاص جلوگیری شود و امکان توسعه در آینده بدون تغییر زیرساخت وجود داشته باشد. مغز متفکر سیستم، سروری محلی مبتنی بر Home Assistant است که تمام تصمیم‌گیری‌ها را بدون نیاز به سرویس‌های ابری انجام می‌دهد.</p>
+      </div>
+      <div class="exec-list reveal">
+        <div class="exec-item">
+          <div class="icon-tile"><iconify-icon icon="mdi:wifi-off"></iconify-icon></div>
+          <div class="exec-item-text">
+            <h4>معماری Offline-First</h4>
+            <p>تمام سناریوهای حیاتی (روشنایی، امنیت، ایمنی) بدون نیاز به اینترنت اجرا می‌شوند.</p>
+          </div>
+        </div>
+        <div class="exec-item">
+          <div class="icon-tile"><iconify-icon icon="mdi:puzzle-outline"></iconify-icon></div>
+          <div class="exec-item-text">
+            <h4>استاندارد باز Zigbee 3.0</h4>
+            <p>عدم وابستگی به یک برند واحد و امکان توسعه یا جایگزینی تجهیزات در آینده.</p>
+          </div>
+        </div>
+        <div class="exec-item">
+          <div class="icon-tile"><iconify-icon icon="mdi:shield-star-outline"></iconify-icon></div>
+          <div class="exec-item-text">
+            <h4>امنیت چندلایه</h4>
+            <p>ترکیب سنسورهای در، حرکت، لرزش، دوربین و دسترسی بیومتریک در یک سیستم یکپارچه.</p>
+          </div>
+        </div>
+        <div class="exec-item">
+          <div class="icon-tile"><iconify-icon icon="mdi:account-tie-outline"></iconify-icon></div>
+          <div class="exec-item-text">
+            <h4>تحویل کامل کلید در دست</h4>
+            <p>تامین، نصب، برنامه‌نویسی، تست، آموزش کاربر و پشتیبانی پس از تحویل.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Floorplan -->
+<section class="section" id="floorplan">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Floor Plan</div>
+      <h2 class="section-title">پلان معماری</h2>
+      <div class="divider-gold"></div>
+      <p class="body-text" style="margin-top:20px">پلان اصلی پروژه با زون‌بندی تجهیزات هوشمند — هر فضا یک زون کنترلی مستقل است.</p>
+    </div>
+
+    <div class="plan-tabs reveal" style="justify-content:center">
+      <button class="plan-tab active" id="tabSvg" onclick="switchPlanTab('svg')">پلان طراحی‌شده</button>
+      <button class="plan-tab" id="tabPdf" onclick="switchPlanTab('pdf')">فایل PDF اصلی</button>
+    </div>
+
+    <div id="planSvg" class="reveal">
+      <div class="plan-frame">
+        <svg viewBox="0 0 960 660" style="width:100%;min-width:600px;height:auto" id="floorplanSvg">
+          <defs>
+            <pattern id="fpGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="960" height="660" fill="url(#fpGrid)" rx="8"/>
+          <rect x="10" y="10" width="940" height="640" fill="none" stroke="rgba(201,166,107,0.2)" stroke-width="2" rx="4"/>
+
+          <rect class="room-rect" x="20" y="20" width="270" height="190" data-room="shimin-priv"/>
+          <text class="room-text" x="155" y="108" text-anchor="middle" font-size="13" font-weight="500">شیمین خصوصی</text>
+          <text class="room-dim" x="155" y="128" text-anchor="middle">4.35 × 3.50</text>
+
+          <rect class="room-rect" x="290" y="20" width="230" height="190" data-room="kitchen"/>
+          <text class="room-text" x="405" y="108" text-anchor="middle" font-size="13" font-weight="500">آشپزخانه</text>
+          <text class="room-dim" x="405" y="128" text-anchor="middle">4.00 × 3.50</text>
+
+          <rect class="room-rect" x="520" y="20" width="190" height="190" data-room="dirty"/>
+          <text class="room-text" x="615" y="108" text-anchor="middle" font-size="13" font-weight="500">مطبخ</text>
+          <text class="room-dim" x="615" y="128" text-anchor="middle">3.50 × 3.50</text>
+
+          <rect class="room-rect" x="710" y="20" width="110" height="190" data-room="setar"/>
+          <text class="room-text" x="765" y="108" text-anchor="middle" font-size="12" font-weight="500">ستر</text>
+          <text class="room-dim" x="765" y="128" text-anchor="middle">1.50 × 3.50</text>
+
+          <rect class="room-rect" x="820" y="20" width="120" height="190" data-room="shimin"/>
+          <text class="room-text" x="880" y="108" text-anchor="middle" font-size="12" font-weight="500">شیمین</text>
+          <text class="room-dim" x="880" y="128" text-anchor="middle">2.30 × 3.50</text>
+
+          <rect class="room-rect" x="20" y="210" width="490" height="210" data-room="paziraee"/>
+          <text class="room-text" x="265" y="310" text-anchor="middle" font-size="16" font-weight="600">پذیرایی</text>
+          <text class="room-dim" x="265" y="335" text-anchor="middle">11.60 × 4.35</text>
+
+          <rect class="room-rect" x="510" y="210" width="80" height="210" data-room="greenwall"/>
+          <text class="room-text" x="550" y="310" text-anchor="middle" font-size="10" font-weight="500">گرین وال</text>
+
+          <rect class="room-rect" x="590" y="210" width="200" height="210" data-room="dining"/>
+          <text class="room-text" x="690" y="310" text-anchor="middle" font-size="13" font-weight="500">ناهارخوری</text>
+          <text class="room-dim" x="690" y="330" text-anchor="middle">4.00 × 4.35</text>
+
+          <rect class="room-rect" x="790" y="210" width="150" height="210" data-room="guest-room"/>
+          <text class="room-text" x="865" y="305" text-anchor="middle" font-size="11" font-weight="500">اتاق خواب</text>
+          <text class="room-text" x="865" y="322" text-anchor="middle" font-size="11" font-weight="500">مهمان</text>
+          <text class="room-dim" x="865" y="342" text-anchor="middle">3.80 × 4.35</text>
+
+          <rect class="room-rect" x="20" y="420" width="80" height="220" data-room="closet1"/>
+          <text class="room-text" x="60" y="535" text-anchor="middle" font-size="10" font-weight="500">کلوز</text>
+
+          <rect class="room-rect" x="100" y="420" width="220" height="220" data-room="bed1"/>
+          <text class="room-text" x="210" y="525" text-anchor="middle" font-size="13" font-weight="500">اتاق خواب ۱</text>
+          <text class="room-dim" x="210" y="548" text-anchor="middle">4.30 × 3.80</text>
+
+          <rect class="room-rect" x="320" y="420" width="100" height="110" data-room="bath"/>
+          <text class="room-text" x="370" y="480" text-anchor="middle" font-size="11" font-weight="500">حمام</text>
+
+          <rect class="room-rect" x="320" y="530" width="100" height="110" data-room="wc"/>
+          <text class="room-text" x="370" y="590" text-anchor="middle" font-size="11" font-weight="500">WC</text>
+
+          <rect class="room-rect" x="420" y="420" width="100" height="220" data-room="pagard"/>
+          <text class="room-text" x="470" y="535" text-anchor="middle" font-size="11" font-weight="500">پاگرد</text>
+
+          <rect class="room-rect" x="520" y="420" width="120" height="220" data-room="laundry"/>
+          <text class="room-text" x="580" y="535" text-anchor="middle" font-size="11" font-weight="500">لاندری</text>
+
+          <rect class="room-rect" x="640" y="420" width="220" height="220" data-room="bed2"/>
+          <text class="room-text" x="750" y="525" text-anchor="middle" font-size="13" font-weight="500">اتاق خواب ۲</text>
+          <text class="room-dim" x="750" y="548" text-anchor="middle">4.30 × 3.80</text>
+
+          <rect class="room-rect" x="860" y="420" width="80" height="110" data-room="closet2"/>
+          <text class="room-text" x="900" y="480" text-anchor="middle" font-size="10" font-weight="500">کلوز</text>
+
+          <rect class="room-rect" x="860" y="530" width="80" height="110" data-room="closet3"/>
+          <text class="room-text" x="900" y="590" text-anchor="middle" font-size="10" font-weight="500">کلوز</text>
+
+          <g transform="translate(940,310)">
+            <line x1="0" y1="-15" x2="20" y2="-15" stroke="#C9A66B" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="10" y="-22" text-anchor="middle" fill="#E7C998" font-size="9" font-weight="600">ورودی</text>
+          </g>
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C9A66B"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+
+    <div id="planPdf" class="reveal" style="display:none">
+      <div class="plan-frame" style="text-align:center">
+        <iconify-icon icon="mdi:file-pdf-box" style="font-size:48px;color:var(--gold);margin-bottom:12px"></iconify-icon>
+        <p class="body-text" style="margin-bottom:20px">فایل PDF پلان معماری اصلی پروژه</p>
+        <embed src="En.khadangi Eslahi (1).pdf" type="application/pdf" width="100%" height="600px" style="border-radius:10px;background:rgba(255,255,255,0.03)" onerror="this.parentElement.innerHTML='<div style=&quot;padding:60px 20px&quot;><iconify-icon icon=&quot;mdi:file-alert-outline&quot; style=&quot;font-size:44px;color:var(--text-faint);margin-bottom:16px&quot;></iconify-icon><p class=&quot;body-text&quot;>فایل PDF در کنار فایل HTML قرار ندارد</p><p class=&quot;text-faint&quot; style=&quot;font-size:13px;margin-top:8px&quot;>لطفاً فایل <span class=&quot;gold-text&quot;>En.khadangi Eslahi (1).pdf</span> را در همان پوشه فایل HTML قرار دهید</p></div>'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Zones -->
+<section class="section" id="zones">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Space Zoning</div>
+      <h2 class="section-title">زون‌بندی فضاها</h2>
+      <div class="divider-gold"></div>
+      <p class="body-text" style="margin-top:20px">هر فضا در سه سطح Premium، Luxury و Ultra Luxury قابل تجهیز است.</p>
+    </div>
+    <div class="grid grid-4" id="zoneGrid"></div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Packages -->
+<section class="section" id="packages">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Packages</div>
+      <h2 class="section-title">پکیج‌های اجرایی</h2>
+      <div class="divider-gold"></div>
+      <p class="body-text" style="margin-top:20px">هر برآورد شامل تامین تجهیزات، نصب، برنامه‌نویسی، راه‌اندازی، پیکربندی، تست سناریو، آموزش کاربر و پشتیبانی پس از تحویل است.</p>
+    </div>
+    <div class="pkg-grid" id="pkgGrid"></div>
+
+    <div class="compare-wrap">
+      <table class="compare-table" id="compareTable"></table>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Scenarios -->
+<section class="section" id="scenarios">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Smart Scenarios</div>
+      <h2 class="section-title">سناریوهای هوشمند</h2>
+      <div class="divider-gold"></div>
+      <p class="body-text" style="margin-top:20px">روی هر سناریو کلیک کنید تا لیست کامل تجهیزات استفاده‌شده در آن را ببینید.</p>
+    </div>
+    <div class="grid grid-4" id="scenarioGrid"></div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Infrastructure -->
+<section class="section" id="infra">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Technical Architecture</div>
+      <h2 class="section-title">معماری فنی</h2>
+      <div class="divider-gold"></div>
+    </div>
+
+    <div class="infra-hub reveal">
+      <div class="icon-tile" style="margin-right:auto;margin-left:auto"><iconify-icon icon="mdi:server-network"></iconify-icon></div>
+      <h3>Home Assistant — سرور محلی</h3>
+      <p>مغز متفکر سیستم، اجرا شده به‌صورت محلی روی رک شبکه، بدون وابستگی به سرویس ابری برای عملکردهای حیاتی</p>
+      <div class="infra-badge">
+        <iconify-icon icon="mdi:wifi-off"></iconify-icon>
+        Offline-First Architecture
+      </div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:lightbulb-on-outline"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">روشنایی و دیمر</h4>
+        <p class="body-text">کلید، دیمر و کنترلر RGB/CCT روی شبکه Zigbee Mesh</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:shield-lock-outline"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">امنیت و سنسورها</h4>
+        <p class="body-text">سنسور در، حرکت، لرزش و آژیر با پوشش کامل ورودی‌ها</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:curtains"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">پرده و اقلیم</h4>
+        <p class="body-text">موتور پرده و ترموستات هوشمند برای کنترل دما و نور طبیعی</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:cctv"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">دوربین PoE</h4>
+        <p class="body-text">دوربین‌های ONVIF و آیفون تصویری تحت شبکه با ضبط محلی</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:lightning-bolt-outline"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">مانیتورینگ انرژی</h4>
+        <p class="body-text">کنتور هوشمند و تحلیل الگوی مصرف برق در طول زمان</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:water-alert-outline"></iconify-icon></div>
+        <h4 class="card-title" style="margin:18px 0 8px">ایمنی آب و گاز</h4>
+        <p class="body-text">سنسور نشت و گاز به همراه شیر برقی قطع خودکار</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Advantages -->
+<section class="section" id="advantages">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">System Advantages</div>
+      <h2 class="section-title">مزیت‌های سیستم</h2>
+      <div class="divider-gold"></div>
+    </div>
+    <div class="adv-grid">
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:cloud-off-outline"></iconify-icon></div>
+        <h4>استقلال از اینترنت</h4>
+        <p>عملکردهای حیاتی مانند روشنایی، امنیت و ایمنی حتی در قطعی اینترنت به کار خود ادامه می‌دهند.</p>
+      </div>
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:puzzle-edit-outline"></iconify-icon></div>
+        <h4>استاندارد باز</h4>
+        <p>Zigbee 3.0 یک استاندارد جهانی است و شما را به یک برند خاص محدود نمی‌کند.</p>
+      </div>
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:transit-connection-variant"></iconify-icon></div>
+        <h4>شبکه مش پایدار</h4>
+        <p>هر تجهیز Zigbee به تقویت پوشش شبکه کمک می‌کند و نقطه شکست واحد وجود ندارد.</p>
+      </div>
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:chart-line"></iconify-icon></div>
+        <h4>قابلیت توسعه</h4>
+        <p>افزودن تجهیزات یا فضاهای جدید در آینده بدون نیاز به تغییر زیرساخت اصلی.</p>
+      </div>
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:account-lock-outline"></iconify-icon></div>
+        <h4>حریم خصوصی داده‌ها</h4>
+        <p>داده‌های خانه شما روی سرور محلی باقی می‌مانند، نه سرورهای شرکت‌های ثالث.</p>
+      </div>
+      <div class="card adv-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:tune-vertical-variant"></iconify-icon></div>
+        <h4>سناریوهای اختصاصی</h4>
+        <p>هر سناریو دقیقاً بر اساس سبک زندگی شما برنامه‌نویسی و قابل ویرایش است.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Timeline -->
+<section class="section" id="timeline">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Implementation Timeline</div>
+      <h2 class="section-title">مراحل اجرای پروژه</h2>
+      <div class="divider-gold"></div>
+    </div>
+    <div style="max-width:720px;margin:0 auto">
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۱</div>
+          <div class="timeline-title">بازدید حضوری و برداشت فنی</div>
+          <p class="timeline-desc">بازدید از محل، بررسی پلان معماری، شناسایی نیازها و انتخاب پکیج مناسب.</p>
+          <span class="timeline-dur">۱ تا ۲ روز</span>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۲</div>
+          <div class="timeline-title">طراحی زون‌بندی و تامین تجهیزات</div>
+          <p class="timeline-desc">نهایی‌سازی زون‌بندی فضاها، سفارش و تامین تمام تجهیزات مطابق پکیج انتخابی.</p>
+          <span class="timeline-dur">۷ تا ۱۴ روز</span>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۳</div>
+          <div class="timeline-title">نصب و سیم‌کشی</div>
+          <p class="timeline-desc">نصب کلیدها، سنسورها، رله‌ها و راه‌اندازی رک شبکه و سرور محلی.</p>
+          <span class="timeline-dur">۵ تا ۱۰ روز</span>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۴</div>
+          <div class="timeline-title">برنامه‌نویسی سناریوها</div>
+          <p class="timeline-desc">پیکربندی Home Assistant، تعریف سناریوهای هوشمند و اتصال شبکه Zigbee Mesh.</p>
+          <span class="timeline-dur">۳ تا ۵ روز</span>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۵</div>
+          <div class="timeline-title">تست کامل و رفع خطا</div>
+          <p class="timeline-desc">تست تک‌تک سناریوها، بررسی پوشش شبکه و اطمینان از پایداری سیستم.</p>
+          <span class="timeline-dur">۲ تا ۳ روز</span>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">مرحله ۶</div>
+          <div class="timeline-title">آموزش کاربر و تحویل نهایی</div>
+          <p class="timeline-desc">آموزش کامل استفاده از سیستم به مالک و تحویل مستندات فنی پروژه.</p>
+          <span class="timeline-dur">۱ روز</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Warranty & Support -->
+<section class="section" id="support">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Warranty & Support</div>
+      <h2 class="section-title">گارانتی و پشتیبانی</h2>
+      <div class="divider-gold"></div>
+    </div>
+    <div class="support-grid">
+      <div class="support-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:certificate-outline"></iconify-icon></div>
+        <h4>گارانتی تجهیزات</h4>
+        <p>۱۸ ماه گارانتی تعویض روی تمام تجهیزات هوشمند نصب‌شده</p>
+      </div>
+      <div class="support-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:tools"></iconify-icon></div>
+        <h4>خدمات پس از فروش</h4>
+        <p>۱۲ ماه پشتیبانی فنی رایگان برای پیکربندی و رفع خطا</p>
+      </div>
+      <div class="support-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:headset"></iconify-icon></div>
+        <h4>پشتیبانی تلفنی</h4>
+        <p>پاسخگویی مستقیم تیم فنی از ساعت ۹ صبح تا ۹ شب</p>
+      </div>
+      <div class="support-card reveal">
+        <div class="icon-tile"><iconify-icon icon="mdi:update"></iconify-icon></div>
+        <h4>به‌روزرسانی سیستم</h4>
+        <p>به‌روزرسانی دوره‌ای نرم‌افزار Home Assistant و سناریوها</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="divider"></div></div>
+
+<!-- Contact -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Contact</div>
+      <h2 class="section-title">ارتباط با ما</h2>
+      <div class="divider-gold"></div>
+      <p class="body-text" style="margin-top:20px">برای مشاوره رایگان، بازدید حضوری و تنظیم پروپوزال اختصاصی با ما تماس بگیرید.</p>
+    </div>
+
+    <a href="tel:+989386898704" class="contact-card reveal" style="display:block">
+      <div class="contact-icon"><iconify-icon icon="mdi:phone"></iconify-icon></div>
+      <div class="contact-label">شماره تماس مستقیم</div>
+      <div class="contact-number">0938-689-8704</div>
+      <div class="contact-hours">
+        <iconify-icon icon="mdi:clock-outline"></iconify-icon>
+        پاسخگویی ۹ صبح تا ۹ شب
+      </div>
+    </a>
+
+    <div class="contact-meta">
+      <div class="contact-meta-item">
+        <iconify-icon icon="mdi:map-marker-outline"></iconify-icon>
+        <span>بازدید حضوری</span>
+      </div>
+      <div class="contact-meta-item">
+        <iconify-icon icon="mdi:file-document-outline"></iconify-icon>
+        <span>پروپوزال اختصاصی</span>
+      </div>
+      <div class="contact-meta-item">
+        <iconify-icon icon="mdi:headset"></iconify-icon>
+        <span>پشتیبانی پس از تحویل</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand-mark"><iconify-icon icon="mdi:home-automation"></iconify-icon></div>
+      <span>Rendy Smart Home</span>
+    </div>
+    <div class="footer-copy">تمامی حقوق محفوظ است</div>
+  </div>
+</footer>
+
+<!-- Scenario Product Modal -->
+<div class="modal-overlay" id="scenarioModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content" id="modalContent">
+    <div class="modal-head">
+      <div class="modal-head-main">
+        <div class="icon-tile" id="modalIcon"></div>
+        <div>
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-tiers" id="modalTiers"></div>
+          <p class="modal-desc" id="modalDesc"></p>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><iconify-icon icon="mdi:close"></iconify-icon></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-body-label">
+        <iconify-icon icon="mdi:package-variant-closed" style="color:var(--gold);font-size:18px"></iconify-icon>
+        <span>تجهیزات استفاده‌شده در این سناریو</span>
+        <span class="count" id="modalCount"></span>
+      </div>
+      <div class="product-list" id="modalProducts"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+
+const zones = [
+  {name:'ورودی اصلی',icon:'mdi:door-open',p:'کلید هوشمند، سنسور در، سنسور حرکت، آژیر',l:'+ آیفون تصویری، دستگیره هوشمند، تاچ‌پنل، Panic Button',u:'+ RFID، اثرانگشت، دوربین PoE، تشخیص مراجعه‌کننده'},
+  {name:'پذیرایی',icon:'mdi:sofa',p:'کلیدهای دو و سه پل، سنسور حضور، مانیتور انرژی',l:'+ دیمر، RGB/CCT، موتور پرده، صوت چنداتاقه، ترموستات',u:'+ تاچ‌پنل ۱۰ اینچ، mmWave، نور مخفی کامل، دوربین داخلی'},
+  {name:'نشیمن خانوادگی',icon:'mdi:television-classic',p:'کلید هوشمند، سنسور حرکت، کنترل موبایل',l:'+ کنترلر IR، موسیقی چنداتاقه، دیمر، ترموستات',u:'+ mmWave، سناریوی سینما، کنترل تلویزیون و صوت'},
+  {name:'آشپزخانه',icon:'mdi:stove',p:'کلید هوشمند، سنسور حرکت، مانیتور مصرف',l:'+ نشت آب، دود، گاز، قطع آب/گاز، تهویه هوشمند',u:'+ نور زیرکابینتی RGB/CCT، اتوماسیون هود، مانیتور یخچال/فر'},
+  {name:'مطبخ',icon:'mdi:pot-steam',p:'کلید و رله زیگبی، سنسور حرکت',l:'+ سنسور گاز، سنسور نشت آب، قطع خودکار',u:'+ دود و حرارت، تهویه اضطراری، اعلان فوری'},
+  {name:'ناهارخوری',icon:'mdi:silverware-fork-knife',p:'کلید هوشمند نور اصلی، سنسور حضور',l:'+ دیمر، RGB/CCT، سناریوی Dinner',u:'+ هماهنگی با موسیقی، پرده و نور مخفی'},
+  {name:'مستر',icon:'mdi:bed-king',p:'کلید هوشمند، سنسور در، سنسور حرکت شب',l:'+ پرده هوشمند، ترموستات، کنترل IR، تاچ‌پنل ۶ اینچ',u:'+ mmWave، Panic Button، Good Night/Wake Up کامل، صوت اختصاصی'},
+  {name:'اتاق خواب‌ها',icon:'mdi:bed',p:'کلید هوشمند، سنسور در/پنجره، حرکت شب',l:'+ ترموستات، پرده هوشمند، کنترل IR',u:'+ پروفایل مستقل، حضور دقیق، نور بیدارباش'},
+  {name:'سرویس‌ها و حمام‌ها',icon:'mdi:shower',p:'سنسور حرکت، کلید هوشمند فن/نور',l:'+ سنسور رطوبت، سنسور نشت آب، تهویه خودکار',u:'+ روشنایی شب ملایم، خاموشی هوشمند، قطع آب منطقه‌ای'},
+  {name:'لاندری',icon:'mdi:washing-machine',p:'رله و کلید هوشمند، سنسور حرکت',l:'+ سنسور نشت آب، رطوبت، قطع آب ماشین لباسشویی',u:'+ پایش مصرف برق، تهویه خودکار، هشدار پایان کار'},
+  {name:'راهروها',icon:'mdi:hallway',p:'سنسور حرکت، کلید هوشمند، نور شب',l:'+ دیمر مسیر، Fire Exit Light، آژیر داخلی',u:'+ حضور چندنقطه‌ای، مسیر خروج اضطراری'},
+  {name:'کمدها و انبار',icon:'mdi:wardrobe',p:'سنسور در، رله روشنایی',l:'+ اعلان بازماندن، نور خودکار',u:'+ حفاظت با لرزش/در، ثبت رویداد'},
+  {name:'تراس و فضای بیرونی',icon:'mdi:flower',p:'کلید/رله زیگبی، سنسور در تراس',l:'+ نور RGB بیرونی، دوربین PoE، سنسور لرزش',u:'+ آبیاری هوشمند، سنسور باران، Vacation Lighting'},
+  {name:'رک و زیرساخت مرکزی',icon:'mdi:server',p:'هاب زیگبی، Home Assistant، مانیتور انرژی',l:'+ UPS، رک شبکه، NVR محلی، بکاپ',u:'+ Coordinator افزونه، VLAN، زیرساخت Offline-first'}
+];
+
+const packages = [
+  {id:'premium',name:'Smart Premium',nameFa:'پریمیوم',price:'۱٬۹۵۰ تا ۲٬۶۵۰',unit:'میلیون ریال',desc:'اقتصادی اما حرفه‌ای، با تمرکز بر روشنایی، امنیت پایه و کنترل موبایل',featured:false,
+   items:[{n:'کلیدهای هوشمند',v:'24'},{n:'سنسور حرکت',v:'10'},{n:'سنسور در/پنجره',v:'12'},{n:'رله کنترلی',v:'6'},{n:'هاب و سرور مرکزی',v:'1'},{n:'آژیر داخلی',v:'1'},{n:'مانیتور انرژی',v:'1'}],
+   scope:['روشنایی هوشمند پایه با کلیدهای Zigbee 3.0','سنسور حرکت برای راهرو، سرویس‌ها، لاندری و ورودی','سنسور در برای ورودی، تراس و بازشوهای مهم','هاب زیگبی، Home Assistant و کنترل موبایل','آژیر داخلی، اعلان امنیتی و مانیتورینگ انرژی']},
+  {id:'luxury',name:'Smart Luxury',nameFa:'لاکچری',price:'۳٬۸۵۰ تا ۵٬۱۵۰',unit:'میلیون ریال',desc:'تجربه کامل آسایش، پرده، اقلیم، صوت و ایمنی پیشرفته',featured:true,
+   items:[{n:'کلید و رله Zigbee',v:'38'},{n:'دیمر و RGB',v:'12'},{n:'موتور پرده',v:'8'},{n:'سنسورهای امنیت و ایمنی',v:'34'},{n:'ترموستات و اقلیم',v:'7'},{n:'تاچ‌پنل',v:'2'},{n:'زون صوتی',v:'4'},{n:'دوربین/آیفون/قفل',v:'8'},{n:'زیرساخت UPS و رک',v:'1'}],
+   scope:['تمام امکانات Premium','موتور پرده برای پذیرایی، مستر و اتاق‌ها','دیمر و RGB/CCT برای نور مخفی و فضاهای عمومی','ترموستات هوشمند و کنترل فن‌کویل','سنسورهای دود، گاز، نشت آب و قطع خودکار','تاچ‌پنل ۶ اینچ، صوت چنداتاقه، آیفون تصویری','دوربین‌های PoE/ONVIF با ضبط محلی']},
+  {id:'ultra',name:'Smart Ultra Luxury',nameFa:'اولترا لاکچری',price:'۶٬۸۵۰ تا ۸٬۹۵۰',unit:'میلیون ریال',desc:'حداکثر امکانات منطقی با معماری محلی، Zigbee Mesh و سناریوهای کامل',featured:false,
+   items:[{n:'کلید، رله، دیمر و RGB',v:'62'},{n:'سنسور در/حرکت/لرزش/mmWave',v:'58'},{n:'سنسور دود/گاز/آب/دما',v:'32'},{n:'موتور پرده',v:'12'},{n:'ترموستات و HVAC',v:'9'},{n:'دوربین/آیفون/قفل',v:'14'},{n:'زون صوتی',v:'6'},{n:'آبیاری و تراس',v:'5'},{n:'هاب، سرور، رک، UPS',v:'1'}],
+   scope:['تمام امکانات Premium و Luxury','حضور mmWave برای اتوماسیون دقیق','امنیت چندلایه: قفل، RFID، اثرانگشت، دوربین، لرزش، Panic','نورپردازی چندلایه کامل با سناریوهای صحنه‌ای','پرده، اقلیم، تهویه کاملاً سناریومحور','آبیاری هوشمند، سنسور باران، Vacation Lighting','رک حرفه‌ای، UPS، NVR و ذخیره‌سازی محلی']}
+];
+
+const allProducts = {
+  key1:{name:'کلید هوشمند زیگبی سری ONYX یک پل',cat:'روشنایی',tier:'P',icon:'mdi:light-switch'},
+  key2:{name:'کلید هوشمند زیگبی سری ONYX دو پل',cat:'روشنایی',tier:'P',icon:'mdi:light-switch'},
+  key3:{name:'کلید هوشمند زیگبی سری ONYX سه پل',cat:'روشنایی',tier:'P',icon:'mdi:light-switch'},
+  key4:{name:'کلید هوشمند زیگبی سری ULTRA چهار پل',cat:'روشنایی',tier:'U',icon:'mdi:light-switch'},
+  dimmer:{name:'دیمر هوشمند زیگبی روشنایی',cat:'نور',tier:'L',icon:'mdi:brightness-6'},
+  rgb:{name:'کنترلر زیگبی RGB / RGBW / CCT',cat:'نور',tier:'L',icon:'mdi:palette'},
+  relay:{name:'رله هوشمند زیگبی توکار',cat:'کنترلی',tier:'P',icon:'mdi:electric-switch'},
+  curtain:{name:'موتور پرده هوشمند زیگبی',cat:'پرده',tier:'L',icon:'mdi:curtains'},
+  sensor_door:{name:'سنسور در و پنجره زیگبی',cat:'امنیت',tier:'P',icon:'mdi:door-sensor'},
+  sensor_motion:{name:'سنسور حرکت PIR زیگبی',cat:'امنیت',tier:'P',icon:'mdi:motion-sensor'},
+  sensor_mmwave:{name:'سنسور حضور mmWave زیگبی',cat:'امنیت',tier:'U',icon:'mdi:radar'},
+  sensor_temp:{name:'سنسور دما و رطوبت زیگبی',cat:'اقلیم',tier:'L',icon:'mdi:thermometer'},
+  sensor_water:{name:'سنسور نشت آب زیگبی',cat:'ایمنی',tier:'L',icon:'mdi:water-alert'},
+  sensor_smoke:{name:'سنسور دود زیگبی',cat:'ایمنی',tier:'L',icon:'mdi:fire-alert'},
+  sensor_gas:{name:'سنسور گاز زیگبی',cat:'ایمنی',tier:'L',icon:'mdi:gas-cylinder'},
+  sensor_vibration:{name:'سنسور لرزش و شکست شیشه',cat:'امنیت',tier:'U',icon:'mdi:vibrate'},
+  panic_btn:{name:'کلید اضطراری زیگبی',cat:'امنیت',tier:'U',icon:'mdi:alarm-light'},
+  siren:{name:'آژیر داخلی و فلاشر زیگبی',cat:'امنیت',tier:'P',icon:'mdi:alarm-bell'},
+  thermostat:{name:'ترموستات هوشمند فن‌کویل',cat:'اقلیم',tier:'L',icon:'mdi:thermostat'},
+  ir_ctrl:{name:'ریموت کنترلر IR زیگبی',cat:'کنترلی',tier:'L',icon:'mdi:remote'},
+  touch6:{name:'تاچ پنل هوشمند ۶ اینچ',cat:'پنل',tier:'L',icon:'mdi:touch-panel-interactive'},
+  touch10:{name:'تاچ پنل ۱۰ اینچ با آمپلی‌فایر',cat:'پنل',tier:'U',icon:'mdi:touch-panel-interactive'},
+  amp:{name:'آمپلی‌فایر هوشمند چنداتاقه',cat:'صوت',tier:'L',icon:'mdi:speaker'},
+  lock:{name:'دستگیره هوشمند اثرانگشتی و RFID',cat:'دسترسی',tier:'L',icon:'mdi:fingerprint'},
+  intercom:{name:'آیفون تصویری تحت شبکه',cat:'دسترسی',tier:'L',icon:'mdi:doorbell-video'},
+  camera:{name:'دوربین PoE / ONVIF',cat:'نظارت',tier:'L',icon:'mdi:cctv'},
+  valve_water:{name:'شیر برقی قطع آب',cat:'ایمنی',tier:'L',icon:'mdi:valve'},
+  valve_gas:{name:'شیر برقی قطع گاز',cat:'ایمنی',tier:'L',icon:'mdi:valve-closed'},
+  energy_mon:{name:'کنتور و مانیتورینگ انرژی',cat:'انرژی',tier:'P',icon:'mdi:lightning-bolt'},
+  irrigation:{name:'کنترلر آبیاری هوشمند',cat:'تراس',tier:'U',icon:'mdi:sprinkler-variant'},
+  rain_sensor:{name:'سنسور باران و وضعیت هوا',cat:'تراس',tier:'U',icon:'mdi:weather-rainy'},
+  ha_server:{name:'سرور Home Assistant + Coordinator',cat:'زیرساخت',tier:'P',icon:'mdi:server'},
+  rack_ups:{name:'رک شبکه، UPS و تجهیزات',cat:'زیرساخت',tier:'L',icon:'mdi:rack-server'}
+};
+
+const scenarios = [
+  {id:'home',name:'Home Mode',fa:'حالت خانه',icon:'mdi:home',color:'#C9A66B',
+   desc:'با ورود مالک، قفل ورودی ثبت رویداد می‌کند، نور ورودی و مسیر تا نشیمن روشن می‌شود، دمای اتاق‌ها به حالت آسایش برمی‌گردد و سیستم امنیتی پیرامونی بدون ایجاد مزاحمت فعال می‌ماند.',
+   prods:['key1','key2','sensor_door','sensor_motion','sensor_temp','thermostat','curtain','ha_server','lock'],tiers:['P','L','U']},
+  {id:'away',name:'Away Mode',fa:'حالت خروج',icon:'mdi:home-export-outline',color:'#C9A66B',
+   desc:'با خروج، تمام روشنایی‌های غیرضروری خاموش، پرده‌ها در وضعیت امن، HVAC در حالت صرفه‌جویی، سنسورهای در/پنجره/حرکت مسلح و مصرف انرژی پایش می‌شود.',
+   prods:['key1','key2','key3','sensor_door','sensor_motion','sensor_vibration','curtain','thermostat','energy_mon','ha_server'],tiers:['P','L','U']},
+  {id:'vacation',name:'Vacation Mode',fa:'حالت تعطیلات',icon:'mdi:palm-tree',color:'#C9A66B',
+   desc:'خانه با الگوی روشنایی شبه‌حضور کار می‌کند، آب و گاز در حالت محافظت قرار می‌گیرند، دوربین‌ها و سنسورهای لرزش حساس‌تر می‌شوند و اعلان‌های فوری برای مالک ارسال می‌شود.',
+   prods:['key1','key2','key3','dimmer','rgb','curtain','sensor_door','sensor_motion','sensor_vibration','camera','sensor_water','sensor_gas','valve_water','valve_gas','energy_mon','ha_server'],tiers:['P','L','U']},
+  {id:'sleep',name:'Sleep Mode',fa:'حالت خواب',icon:'mdi:weather-night',color:'#C9A66B',
+   desc:'نورها به سطح شب کاهش می‌یابند، پرده مستر بسته، دمای اتاق خواب تنظیم، مسیر سرویس با نور کم فعال و سنسورهای محیطی بدون مزاحمت آماده می‌شوند.',
+   prods:['key1','dimmer','curtain','thermostat','sensor_temp','sensor_motion','ha_server'],tiers:['P','L','U']},
+  {id:'movie',name:'Movie Mode',fa:'حالت سینما',icon:'mdi:movie-open',color:'#C9A66B',
+   desc:'نور پذیرایی/نشیمن Dim می‌شود، پرده بسته، RGB روی رنگ گرم یا سینمایی قرار می‌گیرد، سیستم صوت فعال و اعلان‌های غیرضروری کاهش می‌یابد.',
+   prods:['key2','key3','dimmer','rgb','curtain','amp','touch6','touch10','ir_ctrl','ha_server'],tiers:['L','U']},
+  {id:'party',name:'Party Mode',fa:'حالت مهمانی',icon:'mdi:party-popper',color:'#C9A66B',
+   desc:'نورهای RGB و نور مخفی فعال، موسیقی چنداتاقه روشن، تراس و پذیرایی هماهنگ، امنیت پیرامونی فعال و دسترسی مهمان با محدودیت تعریف می‌شود.',
+   prods:['key2','key3','dimmer','rgb','curtain','amp','touch6','touch10','sensor_door','camera','ha_server'],tiers:['L','U']},
+  {id:'romantic',name:'Romantic Mode',fa:'حالت رومانتیک',icon:'mdi:heart',color:'#C9A66B',
+   desc:'دیمرها روی نور بسیار گرم، پرده‌ها بسته، موسیقی ملایم پخش و دمای فضا در محدوده آسایش تنظیم می‌شود.',
+   prods:['dimmer','rgb','curtain','amp','thermostat','sensor_temp','ha_server'],tiers:['L','U']},
+  {id:'dinner',name:'Dinner Mode',fa:'حالت شام',icon:'mdi:silverware-variant',color:'#C9A66B',
+   desc:'نور ناهارخوری و آشپزخانه با شدت مناسب، موسیقی آرام، تهویه آشپزخانه آماده و اعلان‌های محیطی غیرضروری بی‌صدا می‌شود.',
+   prods:['key1','key2','dimmer','rgb','amp','relay','ha_server'],tiers:['L','U']},
+  {id:'emergency',name:'Emergency Mode',fa:'حالت اضطراری',icon:'mdi:alert-octagon',color:'#C9A66B',
+   desc:'تمام مسیرهای خروج روشن، آژیرها فعال، اعلان فوری به اعضای خانواده ارسال و قفل/درب‌های لازم در وضعیت ایمن قرار می‌گیرند.',
+   prods:['key1','key2','key3','panic_btn','siren','sensor_door','sensor_motion','lock','ha_server'],tiers:['P','L','U']},
+  {id:'fire',name:'Fire Mode',fa:'حالت حریق',icon:'mdi:fire',color:'#C9A66B',
+   desc:'در تشخیص دود یا گاز، گاز قطع، تهویه طبق سناریوی ایمنی فعال، مسیر خروج روشن، آژیر فعال و اعلان فوری ارسال می‌شود.',
+   prods:['sensor_smoke','sensor_gas','valve_gas','siren','key1','key2','key3','relay','ha_server'],tiers:['L','U']},
+  {id:'waterleak',name:'Water Leak Mode',fa:'حالت نشت آب',icon:'mdi:water-alert',color:'#C9A66B',
+   desc:'با تشخیص نشت، شیر آب منطقه‌ای یا اصلی قطع، پریز/مدار پرریسک خاموش، اعلان فوری ارسال و محل نشت در داشبورد مشخص می‌شود.',
+   prods:['sensor_water','valve_water','relay','siren','ha_server'],tiers:['L','U']},
+  {id:'intrusion',name:'Intrusion Mode',fa:'حالت نفوذ',icon:'mdi:shield-alert',color:'#C9A66B',
+   desc:'بازشدن غیرمجاز، حرکت مشکوک یا لرزش پنجره باعث فعال شدن آژیر، ثبت دوربین، روشن شدن نورهای بازدارنده و ارسال اعلان فوری می‌شود.',
+   prods:['sensor_door','sensor_motion','sensor_vibration','siren','camera','key1','key2','key3','rgb','ha_server'],tiers:['P','L','U']},
+  {id:'panic',name:'Panic Mode',fa:'حالت وحشت',icon:'mdi:alarm-light-outline',color:'#C9A66B',
+   desc:'با فشردن کلید اضطراری کنار تخت یا ورودی، آژیر یا اعلان بی‌صدا طبق تنظیم مالک فعال، مسیر خروج روشن و پیام اضطراری ارسال می‌شود.',
+   prods:['panic_btn','siren','key1','key2','key3','sensor_door','lock','ha_server'],tiers:['U']},
+  {id:'guest',name:'Guest Mode',fa:'حالت مهمان',icon:'mdi:account-group',color:'#C9A66B',
+   desc:'دسترسی محدود برای مهمان، روشنایی خوشامدگویی، کنترل ساده پرده/نور/دما و عدم دسترسی به تنظیمات امنیتی و زیرساختی فعال می‌شود.',
+   prods:['touch6','touch10','key1','key2','thermostat','curtain','sensor_motion','ha_server'],tiers:['L','U']},
+  {id:'wakeup',name:'Wake Up Mode',fa:'حالت بیدارباش',icon:'mdi:weather-sunset-up',color:'#C9A66B',
+   desc:'پرده اتاق به‌تدریج باز، نور گرم با شیب ملایم روشن، دمای اتاق تنظیم و موسیقی یا اعلان صبحگاهی در زمان تعیین‌شده فعال می‌شود.',
+   prods:['curtain','dimmer','rgb','thermostat','sensor_temp','amp','ha_server'],tiers:['L','U']},
+  {id:'goodnight',name:'Good Night Mode',fa:'حالت شب‌بخیر',icon:'mdi:bed-clock',color:'#C9A66B',
+   desc:'تمام نورهای عمومی خاموش، درها و پنجره‌ها بررسی، پرده‌ها بسته، HVAC روی خواب، امنیت شب فعال و فقط مسیر کم‌نور سرویس باقی می‌ماند.',
+   prods:['key1','key2','key3','dimmer','curtain','thermostat','sensor_door','sensor_motion','sensor_water','sensor_gas','ha_server'],tiers:['L','U']}
+];
+
+// ==================== RENDER FUNCTIONS ====================
+
+function renderZones(){
+  const g=document.getElementById('zoneGrid');
+  g.innerHTML=zones.map(z=>`
+    <div class="zone-card reveal">
+      <div class="zone-head">
+        <div class="icon-tile"><iconify-icon icon="${z.icon}"></iconify-icon></div>
+        <h3>${z.name}</h3>
+      </div>
+      <div class="zone-tiers">
+        <div class="zone-tier-row"><span class="tier-badge tier-P">P</span><span class="txt">${z.p}</span></div>
+        <div class="zone-tier-row"><span class="tier-badge tier-L">L</span><span class="txt">${z.l}</span></div>
+        <div class="zone-tier-row"><span class="tier-badge tier-U">U</span><span class="txt">${z.u}</span></div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal(g);
+}
+
+function renderPackages(){
+  const g=document.getElementById('pkgGrid');
+  g.innerHTML=packages.map(p=>`
+    <div class="pkg-card reveal ${p.featured?'featured':''}">
+      ${p.featured?'<div class="pkg-ribbon">پیشنهادی</div>':''}
+      <div class="pkg-name-en">${p.name}</div>
+      <div class="pkg-name-fa">${p.nameFa}</div>
+      <p class="pkg-desc">${p.desc}</p>
+      <div class="pkg-price">${p.price}</div>
+      <div class="pkg-price-unit">${p.unit}</div>
+      <div class="pkg-specs">
+        ${p.items.map(i=>`
+          <div class="pkg-spec-row"><span>${i.n}</span><span>${i.v}</span></div>
+        `).join('')}
+      </div>
+      <div class="pkg-scope-label">محدوده اجرا</div>
+      <ul class="pkg-scope">
+        ${p.scope.map(s=>`<li><iconify-icon icon="mdi:check-circle-outline" class="chk"></iconify-icon>${s}</li>`).join('')}
+      </ul>
+      <a href="tel:+989386898704" class="btn ${p.featured?'btn-primary':'btn-outline'} btn-block">درخواست مشاوره</a>
+    </div>
+  `).join('');
+  observeReveal(g);
+}
+
+function renderCompareTable(){
+  const t=document.getElementById('compareTable');
+  const rows=[
+    {label:'کلید و رله هوشمند',vals:['24','38','62']},
+    {label:'دیمر و RGB/CCT',vals:['—','12','بیش از 62']},
+    {label:'موتور پرده',vals:['—','8','12']},
+    {label:'سنسورهای امنیت/ایمنی',vals:['22','34','90']},
+    {label:'ترموستات و اقلیم',vals:['—','7','9']},
+    {label:'تاچ‌پنل هوشمند',vals:['—','2','همراه با نسخه 10 اینچ']},
+    {label:'دوربین / آیفون / قفل',vals:['—','8','14']},
+    {label:'زون صوتی چنداتاقه',vals:['—','4','6']},
+    {label:'آبیاری و سنسور تراس',vals:['—','—','5']},
+    {label:'زیرساخت رک و UPS',vals:['پایه','کامل','حرفه‌ای']},
+  ];
+  let html = '<thead><tr><th>ویژگی</th><th>Premium</th><th class="col-highlight">Luxury</th><th>Ultra Luxury</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    html += `<tr><td>${r.label}</td>`;
+    r.vals.forEach((v,i)=>{
+      const cellClass = i===1 ? 'col-highlight' : '';
+      html += `<td class="${cellClass}">${v}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  t.innerHTML = html;
+}
+
+function renderScenarios(){
+  const g=document.getElementById('scenarioGrid');
+  g.innerHTML=scenarios.map(s=>`
+    <div class="scenario-card reveal" onclick="openModal('${s.id}')">
+      <div class="scenario-top">
+        <div class="icon-tile"><iconify-icon icon="${s.icon}"></iconify-icon></div>
+        <div class="scenario-tiers">
+          ${s.tiers.map(t=>`<span class="tier-badge tier-${t}">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="scenario-fa">${s.fa}</div>
+      <div class="scenario-en">${s.name}</div>
+      <div class="scenario-foot">
+        <span class="count">${s.prods.length} تجهیز</span>
+        <span class="view">مشاهده <iconify-icon icon="mdi:chevron-left"></iconify-icon></span>
+      </div>
+    </div>
+  `).join('');
+  observeReveal(g);
+}
+
+// ==================== MODAL ====================
+
+function openModal(id){
+  const s=scenarios.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('modalIcon').innerHTML=`<iconify-icon icon="${s.icon}"></iconify-icon>`;
+  document.getElementById('modalTitle').textContent=s.fa+' — '+s.name;
+  document.getElementById('modalDesc').textContent=s.desc;
+  document.getElementById('modalTiers').innerHTML=s.tiers.map(t=>`<span class="tier-badge tier-${t}">${t==='P'?'Premium':t==='L'?'Luxury':'Ultra Luxury'}</span>`).join('');
+  document.getElementById('modalCount').textContent=s.prods.length+' مورد';
+
+  const pc=document.getElementById('modalProducts');
+  pc.innerHTML=s.prods.map(pid=>{
+    const p=allProducts[pid];
+    if(!p)return'';
+    return `<div class="product-item">
+      <div class="icon-tile"><iconify-icon icon="${p.icon}"></iconify-icon></div>
+      <div>
+        <div class="product-item-name">
+          <span>${p.name}</span>
+          <span class="tier-badge tier-${p.tier}">${p.tier==='P'?'Premium':p.tier==='L'?'Luxury':'Ultra'}</span>
+        </div>
+        <div class="product-item-cat">دسته: ${p.cat}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('scenarioModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('scenarioModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ==================== PLAN TABS ====================
+
+function switchPlanTab(tab){
+  const svg=document.getElementById('planSvg');
+  const pdf=document.getElementById('planPdf');
+  const tSvg=document.getElementById('tabSvg');
+  const tPdf=document.getElementById('tabPdf');
+  if(tab==='svg'){
+    svg.style.display='';pdf.style.display='none';
+    tSvg.classList.add('active');tPdf.classList.remove('active');
+  }else{
+    svg.style.display='none';pdf.style.display='';
+    tPdf.classList.add('active');tSvg.classList.remove('active');
+  }
+}
+
+// ==================== ANIMATIONS (minimal, calm) ====================
+
+const revealObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('active');revealObserver.unobserve(e.target)}});
+},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+
+function observeReveal(container){
+  container.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+}
+
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+// Counter animation
+function toPersianNum(n){return n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+const counterObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const target=parseInt(el.dataset.target);
+      let current=0;
+      const step=Math.ceil(target/24);
+      const timer=setInterval(()=>{
+        current+=step;
+        if(current>=target){current=target;clearInterval(timer)}
+        el.textContent=toPersianNum(current);
+      },40);
+      counterObserver.unobserve(el);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.counter-num').forEach(el=>counterObserver.observe(el));
+
+// Keyboard close modal
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ==================== INIT ====================
+
+renderZones();
+renderPackages();
+renderCompareTable();
+renderScenarios();
+
+// Smooth scroll for in-page anchors
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target){
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+});
+</script>
+</body>
+</html>
